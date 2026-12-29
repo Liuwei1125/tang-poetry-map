@@ -1,0 +1,511 @@
+@font-face{font-family:Ink;src:url(FONT_URL) format('woff2');font-display:swap}
+:root{--paper:#fbf2d9;--ink:#1c3936;--red:#a83c28;--gold:#b89e6c;--edge:clamp(22px,3.1vw,56px);--serif:"Songti SC",STSong,"Noto Serif CJK SC","SimSun",serif;--brush:Ink,"Kaiti SC",KaiTi,var(--serif)}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body,html,#stage{position:fixed;inset:0;margin:0;overflow:hidden;color:var(--ink);font-family:var(--serif);background:#f9f1da}
+body{touch-action:none}
+button{cursor:pointer;border:0;padding:0;display:inline-flex;background:none;color:inherit;align-items:center;justify-content:center;gap:8px;font:inherit;transition:color .25s,background-color .22s,opacity .25s,box-shadow .25s}
+button:focus-visible{outline:3px solid #d8874c;outline-offset:3px}
+button:active{opacity:.7}button i{display:grid;place-content:center;flex:none}
+svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+#loading{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;gap:20px;background:var(--paper);z-index:99;transition:opacity .38s}
+#loading h2{font:56px var(--brush)}#loading span{font-size:15px;letter-spacing:.25em}
+#loading i{width:120px;border-top:2px solid #aa3626;animation:load 1s alternate infinite}
+@keyframes load{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
+/* The animated sky extends past the viewport. Keep focus changes in the
+   controls from scrolling the whole map to its overflow bounds. */
+#stage{overflow:clip}
+#world{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab;outline:none;touch-action:none}
+#world:active{cursor:grabbing}
+#sky,#wash,#labels{position:absolute;inset:0;pointer-events:none}
+#sky{height:36%;mask-image:linear-gradient(#000 12%,rgba(0,0,0,.96) 34%,rgba(0,0,0,.56) 61%,transparent)}
+#sky canvas{position:absolute;width:100%;height:100%;inset:0}
+#dusk{opacity:0}
+#wash{background:linear-gradient(180deg,#faf2dd8c,transparent 23%,transparent 82%,#fcf1d483),radial-gradient(ellipse 54% 44% at 0% 100%,#fcf0ced4,transparent 57%),radial-gradient(ellipse 55% 65% at 100% 0,#fff7db4f,transparent 60%);transition:opacity .8s}
+.night #wash{opacity:.09}
+#stage:after,.sheet:after{pointer-events:none;content:"";position:absolute;inset:0;background-image:var(--texture);opacity:.061;mix-blend-mode:multiply}
+header{position:absolute;top:var(--edge);left:var(--edge);pointer-events:none;filter:drop-shadow(0 2px 9px #fff1d4a1);color:#173533;transition:color .5s}
+#brand{display:flex;align-items:center;gap:.13em;font-size:clamp(55px,5.5vw,91px)}
+h1{font:1em/1 var(--brush);letter-spacing:-.025em}
+.seal{background:#ab3826;color:#fff6d6;display:inline-flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:.24em/1 var(--brush);border:1px solid #a03923;box-shadow:0 0 0 1px #f9dfb5 inset,0 0 0 2.6px #ae3b27 inset;padding:.28em .19em;letter-spacing:.1em;border-radius:4px;transform:rotate(4deg) translateY(7%)}
+#caption{color:#755433;display:flex;align-items:center;justify-content:center;gap:13px;font-size:clamp(13px,1.13vw,18px);font-weight:600;letter-spacing:.42em;margin:12px 7% 0 0;padding-left:.3em}
+#caption i{display:block;position:relative;flex:1;height:1px;background:linear-gradient(90deg,transparent,#ac7f48)}
+#caption i:last-child{transform:rotate(180deg)}
+#caption i:after{content:"";width:4px;height:4px;position:absolute;right:1px;top:-1.6px;transform:rotate(45deg);background:#a47b4f}
+.night header,.night #caption,.night #orientation{color:var(--paper);filter:drop-shadow(0 1px 5px #041f26)}
+#tools,#zoom{position:absolute;right:var(--edge);display:flex;gap:11px}
+#tools{top:var(--edge)}
+#tools button,#home,.stack{background:rgba(255,249,231,.87);border:1px solid #8c79494d;box-shadow:inset 0 0 0 2px #fffae585,0 3px 12px #42351913;backdrop-filter:blur(10px)}
+#tools button,#zoom button{width:44px;height:44px;border-radius:50%}
+#tools #elevation,#tools #openAlbum{width:auto;padding:0 16px;font-size:15px;font-weight:bold;border-radius:30px}
+#tools button:hover,#zoom button:hover,.head button:hover,#reading button:hover{color:var(--red);background-color:#fff9e9}
+#zoom{bottom:var(--edge);flex-direction:column}
+.stack{display:flex;flex-direction:column;border-radius:28px;width:44px;align-items:center}
+hr{width:25px;height:1px;border:none;background:#bda87b8f;margin:0}
+#orientation{position:absolute;bottom:calc(var(--edge) - 8px);left:calc(var(--edge) - 8px);display:flex;gap:12px;align-items:center;color:#2d443a;transition:color .5s}
+#orientation p{font:500 13px/1.95 var(--serif);letter-spacing:.1em;text-shadow:1px 1px 4px #fff9e2,0 0 8px #fff9e2}
+.night #orientation p{text-shadow:0 1px 3px #081c25}
+#north svg{width:80px;height:80px;stroke-width:1}
+#north{border-radius:50%;background:radial-gradient(closest-side,#faf3d5bf,#faf3d591 92%,transparent 93%);color:#24443d}
+#dial{transform-origin:center}
+#dock{position:absolute;display:flex;align-items:center;left:50%;transform:translateX(-50%);bottom:calc(var(--edge) - 1px);background:linear-gradient(117deg,#173e3cf7,#102f31f7);border:1px solid #ffefbd;box-shadow:0 8px 25px #041b1a40,0 2px 4px #130d0d33;border-radius:60px;padding:6px 13px 6px 8px;color:#ffefcf;white-space:nowrap;transition:opacity .35s}
+#dock:before{content:"";position:absolute;inset:3px;pointer-events:none;border:1px solid #c8ab7369;border-radius:60px}
+#dock b{height:18px;width:1px;background:#ddc39159}
+#dock button{height:48px;font:600 16px var(--serif);letter-spacing:.1em;padding:0 23px;gap:10px;border-radius:38px}
+#dock button:hover{background-color:#ecd89224}
+#dock i{color:#eed29a}
+#dock #cruise{padding-left:5px}
+#cruise i{background:#ab422b;color:#fff4d4;border:1px solid #f9d7a2;border-radius:50%;width:39px;height:39px}
+#cruise svg{width:17px}
+#tags[aria-pressed=false]{opacity:.51}
+.label{pointer-events:auto;position:absolute;top:0;left:0;display:flex;will-change:transform;align-items:center;flex-direction:column;gap:0;transform-origin:50% 100%;filter:drop-shadow(0 2px 3px #3e2e1e42)}
+.label span{font:600 16px/1.12 var(--serif);letter-spacing:.12em;padding:5px 8px 5px 10px;background:linear-gradient(110deg,#fff6da,#f9e8bf);color:#293f36;white-space:nowrap;border:1px solid #836b42a1;box-shadow:0 0 0 1px #fff7ddbf;border-radius:4px;transition:transform .2s,color .2s,background .2s}
+.label em{width:1px;height:15px;background:#80633a;display:block;position:relative}
+.label em:after{content:"";display:block;position:absolute;bottom:-3px;left:-3px;width:7px;height:7px;background:#be422d;border:1px solid #fff5d9;border-radius:50%;box-shadow:0 0 0 2px #a1402680}
+.label.key span{background:linear-gradient(120deg,#18453e,#153532);color:#ffeac1;border:1px solid #a58854;font-size:19px;padding:6px 10px 6px 12px}
+.label:hover span,.label:focus-visible span{background:#9d3824;color:#fff3d9;transform:translateY(-3px) scale(1.11)}
+.sheet{color:var(--ink);border:1px solid #fff3cf;background:radial-gradient(ellipse at top,#fff9e9,#f4e5bf);padding:0;border-radius:10px;box-shadow:0 12px 56px #172c2e47,0 0 0 5px #fff8e178 inset,0 0 0 6px #a4824c75 inset}
+dialog::backdrop{background:#15282066;backdrop-filter:blur(6px)}
+#library{width:min(796px,91vw);height:fit-content;max-height:88dvh;padding:27px 30px 31px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.head h2,#place{font:34px var(--brush)}
+.head span,#modern{color:#896530;letter-spacing:.16em;font-size:14px}
+.sheet button,.head button{width:37px;height:37px;border-radius:50%}
+.head .close,#back{margin-left:auto;border:1px solid #b99964a6}
+#entries{display:grid;grid-template-columns:repeat(2,1fr);gap:0 32px}
+#entries button{display:flex;justify-content:flex-start;gap:12px;font-size:15px;width:100%;height:56px;white-space:nowrap;border-radius:0;border-top:1px solid #bb975548}
+#entries button:hover{background:#d5b77e3b;color:var(--red)}
+#entries small{flex:none;width:52px;color:var(--red);font:600 16px var(--serif)}
+#entries em{margin-left:auto;color:#886836;font:14px var(--serif)}
+#reading{position:absolute;right:var(--edge);top:51%;transform:translateY(-50%);width:min(394px,38vw);max-height:calc(100dvh - 172px);padding:26px 28px 17px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#sheetHead,#sheetFoot{display:flex;align-items:center;gap:13px}
+#sheetHead{padding-bottom:14px;border-bottom:1px solid #9e793f61}
+#place{color:var(--red)}
+article{text-align:center;padding-top:23px}
+#poemTitle{font-size:clamp(18px,1.75vw,25px);line-height:1.4;text-wrap:balance}
+#author{margin:10px 0 18px;font-size:15px;color:#896532;letter-spacing:.16em}
+#verse{font-size:clamp(15px,1.18vw,18px);line-height:2.05;font-weight:600;letter-spacing:.06em}
+#verse,#note,#verse p{user-select:text;-webkit-user-select:text}
+#note{font:15px/1.87 var(--serif);color:#534835;text-align:justify;margin:18px 0 16px}
+#sheetFoot{justify-content:space-between;border-top:1px solid #ab7c4657;padding-top:12px}
+#auto{width:auto;padding:0 16px;font-size:15px;color:var(--red);border-radius:24px}
+#auto i svg{width:15px}
+#progress{height:3px;position:absolute;background:#aa3d23;bottom:6px;left:7px;width:calc(100% - 14px);transform-origin:left}
+.reading #dock,.reading #orientation{display:none}
+@media (max-height:765px) and (min-width:761px){#reading{padding:18px 22px 13px;top:52%;max-height:calc(100dvh - 120px)}#sheetHead{padding-bottom:9px}#sheetFoot{padding-top:6px}#author{margin:7px 0 10px}#note{margin:8px 0 11px;line-height:1.65}article{padding-top:14px}#verse{line-height:1.85}}
+@media(max-width:1040px){#orientation p{display:none}#library{width:94vw;padding:20px}#entries{gap:0 12px}#entries button{font-size:14px;gap:6px}#entries em{font-size:13px}#reading{width:362px;padding:18px 22px}#verse{letter-spacing:0}}
+@media(max-width:760px){
+ :root{--edge:15px}
+ #brand{font-size:clamp(31px,7.7vw,45px)}#caption{font-size:10px;gap:6px;margin-top:6px;letter-spacing:.24em}
+ #tools,#zoom{gap:6px}
+ #tools button,#tools #elevation,#tools #openAlbum,#zoom button,.stack{width:34px;height:34px;padding:0}
+ #tools svg,#zoom svg{width:17px;height:17px}
+ .stack{height:auto}#tools span,#orientation p{display:none}
+ #orientation{bottom:calc(84px + env(safe-area-inset-bottom));left:11px}#north svg{width:54px;height:54px}
+ #dock{padding:5px;bottom:calc(15px + env(safe-area-inset-bottom));max-width:96vw}
+ #dock button{font-size:14px;padding:0 clamp(8px,3.1vw,17px);gap:6px;height:41px;letter-spacing:0}
+ #dock i svg{width:17px;height:17px}
+ #cruise i{width:32px;height:32px}
+ #zoom{bottom:calc(86px + env(safe-area-inset-bottom))}
+ #library{padding:20px 17px}#entries{grid-template-columns:1fr}
+ #entries button{height:50px}
+ .head h2,#place{font-size:26px}.head{margin-bottom:8px}
+ .head span,#modern{font-size:12px}.head button{width:32px;height:32px}
+ .label span{font-size:13px;padding:4px 6px 4px 7px}
+ .label.key span{font-size:15px;padding:5px 7px 5px 8px}
+ .label em{height:11px}
+ #reading{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(96vw,470px);padding:12px 20px 9px;max-height:47dvh}
+ #sheetHead{padding-bottom:5px}#sheetFoot{padding-top:3px}
+ #poemTitle{font-size:18px}#author{margin:5px 0;font-size:13px}
+ #verse{font-size:15px;line-height:1.62}article{padding-top:8px}
+ #note{font-size:13px;line-height:1.54;margin:8px 0}
+ .reading #zoom{bottom:50dvh}
+}
+@media (max-height:530px){#reading{width:47vw;left:auto;right:10px;top:63px;max-height:calc(100dvh - 70px);bottom:auto;transform:none;padding:12px 16px}#zoom,.reading #zoom{top:24%;bottom:auto}.reading #zoom{display:none}#dock{bottom:8px}#orientation{bottom:5px}#sheetHead{position:sticky;top:-12px;background:#fff5dc;z-index:2}#tools{top:11px}}
+.label em{position:absolute;top:100%;transform-origin:50% 0%;background:#8b6337}
+.label{padding-bottom:15px}.label em{top:calc(100% - 15px)}
+#rivers{position:absolute;inset:0;pointer-events:none}
+#rivers div{position:absolute;top:0;left:0;color:#153c40;font:clamp(15px,1.6vw,25px) var(--brush);letter-spacing:.36em;text-shadow:0 0 6px #fffae0,0 0 13px #fff9df,1px 1px 1px #fffbdb}
+.night #rivers div{color:#ffedcb;text-shadow:0 0 6px #193238}
+.flat:not(.reading) header{filter:drop-shadow(0 0 11px #fff8dd) drop-shadow(0 0 13px #fff4d5)}
+.flat.night:not(.reading) header{filter:drop-shadow(0 0 7px #162d38)}
+.flat:not(.reading) #wash{background:linear-gradient(#fcf4dfcc,transparent 24%,transparent 84%,#f8eccc9e),radial-gradient(ellipse 41% 38% at 0 0,#fcf3d9d1,transparent)}
+.reading #elevation{display:none}
+@media(max-width:375px){#tools button,#tools #elevation,#tools #openAlbum{width:31px;height:31px}#tools{gap:4px}header{left:10px}#brand{font-size:27px}}
+.flat:not(.reading) header{transform:scale(.72);transform-origin:top left}
+.flat:not(.reading) #caption{display:none}
+.label em{pointer-events:none}
+#orientation p{background:radial-gradient(ellipse closest-side,#fff2d7a8,transparent)}
+.night #orientation p{background:none}
+@media (min-width:761px) and (max-height:690px){#tools,#zoom{right:24px}#tools{top:22px}#brand{font-size:54px}header{top:22px}}
+@media(max-width:350px){#tools{right:7px}#tools button,#tools #elevation,#tools #openAlbum{width:28px;height:28px}#brand{font-size:25px}#verse{font-size:14px}#entries button{font-size:12px}#entries small{font-size:14px}}
+@media (min-width:761px) and (min-height:531px){.reading #zoom{left:var(--edge);right:auto}}
+@media (min-width:761px) and (max-height:780px){header{transform:scale(.84);transform-origin:top left}#caption{margin-top:9px}}
+/* Poetry library */
+#dock sup{font:500 11px/1 system-ui,sans-serif;letter-spacing:.02em;color:#e9c583;margin-left:3px}
+#library[open]{display:flex;flex-direction:column;width:min(924px,94vw);height:min(794px,90dvh);padding:26px 34px 25px;overflow:hidden}
+#library .head{margin-bottom:15px}
+#findPoem{display:flex;align-items:center;padding:0 12px;gap:9px;background:#fffdf173;border:1px solid #b7935f82;border-radius:6px;height:42px;flex:none}
+#findPoem i{color:#785e38}
+#findPoem input{flex:1;background:none;border:0;color:var(--ink);outline:0;font:16px var(--serif);min-width:0;user-select:text;-webkit-user-select:text}
+#query::-webkit-search-cancel-button{appearance:none}
+#findPoem:focus-within{border-color:#906b42}
+#clearQuery{width:26px;height:26px}
+#grades{display:flex;gap:5px;justify-content:space-between;padding:13px 0;overflow:auto;touch-action:pan-x;flex:none;scrollbar-width:none}
+#grades button{white-space:nowrap;padding:5px 12px;height:31px;width:auto;flex:none;font-weight:600;font-size:14px;border-radius:4px}
+#grades button:hover{background-color:#d1b8763b}
+#grades [aria-pressed=true]{background:#224740;color:#fff3d2}
+#entries{display:grid;flex:1;overflow-y:auto;align-content:start;overscroll-behavior:contain;touch-action:pan-y;column-gap:23px;grid-template-columns:repeat(2,minmax(0,1fr));scrollbar-color:#b99c6d transparent;scrollbar-width:thin;padding-right:5px}
+#entries button{min-width:0;gap:10px;height:74px;text-align:left;padding:0 5px}
+#entries button div{min-width:0}
+#entries strong,#entries span{display:block;text-overflow:ellipsis;overflow:hidden}
+#entries strong{font-size:16px}
+#entries span{font-size:13px;line-height:1.4;margin-top:4px;color:#6b5839}
+#entries small{font:500 14px Georgia,serif;color:#98452c;width:29px}
+#entries em{font-size:14px;flex:none}
+#noResults{margin:auto;text-align:center;padding-bottom:15vh}
+#sceneTop,#bare,#player{display:none}
+.label.minor span{font-size:14px;padding:4px 6px 4px 8px}
+.reading #sky,.reading #labels,.reading #rivers,.reading header,.reading #light,.reading #orientation,.reading #dock{display:none}
+.reading #bare{display:flex}
+.reading #wash{background:linear-gradient(180deg,#162b372b,transparent 15%,transparent 80%,#071d2f44);opacity:1}
+.reading #sceneTop{display:flex;gap:10px;position:absolute;left:var(--edge);top:var(--edge)}
+#sceneTop button{border-radius:30px;background:#fffae7ed;padding:0 15px;height:44px;box-shadow:0 1px 7px #10262019;border:1px solid #bba68096;font:bold 15px var(--serif)}
+#sceneTop button:hover{color:#ae4035}
+#reading{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 196px);padding:22px 23px 16px;width:min(399px,38vw)}
+#sheetHead{gap:10px;flex-wrap:wrap;flex:none;padding-bottom:12px}
+#place{font-size:28px;line-height:1.18}
+#modern{font-size:13px;letter-spacing:.04em}
+#same{width:auto;height:auto;border-radius:2px;padding:4px 6px;font-size:12px;border:1px solid #b68b60;color:#79582b}
+#back{height:31px;width:31px}
+#back svg{width:18px}
+#paperText{min-height:0;margin:0 -6px;padding:19px 5px 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#bba075 transparent;touch-action:pan-y;overscroll-behavior:contain}
+#author{margin:9px 0 17px}
+#verse{display:flex;flex-direction:column;align-items:stretch;font-size:clamp(15px,1.24vw,18px)}
+#verse button{display:block;font:inherit;font-size:inherit;letter-spacing:.04em;border-radius:4px;min-height:1.96em;width:100%;height:auto;line-height:1.95;padding:0 3px;text-wrap:balance;user-select:text;-webkit-user-select:text}
+#verse button.reciting{color:var(--red);background:linear-gradient(90deg,transparent,#dda05038,transparent)}
+#note{margin:17px 0;font-size:15px;line-height:1.78}
+#sheetFoot{padding:10px 0 0;flex:none}
+.reading #player{position:absolute;display:flex;align-items:center;bottom:var(--edge);left:calc((100% - var(--cardW))/2);transform:translateX(-50%);gap:11px;min-width:270px;width:min(36vw,458px);padding:6px 17px 6px 11px;border-radius:42px;color:#ffefcf;background:#132f31de;border:1px solid #ecd59d8c;backdrop-filter:blur(12px);font:13px Georgia,serif;font-variant-numeric:tabular-nums;box-shadow:0 4px 11px #0c191d19}
+#replay{height:30px;width:30px}
+#replay svg{width:19px;height:19px}
+#seek{appearance:none;background:linear-gradient(to right,#ffe0a3 var(--fraction),#e0d2ae52 var(--fraction)) center/100% 3px no-repeat;height:25px;min-width:0;flex:1;margin:0;cursor:pointer}
+#seek::-webkit-slider-thumb{appearance:none;background:#f7d8a0;width:12px;height:12px;border-radius:50%;border:1px solid #fff1d0;box-shadow:0 0 0 3px #fffaec1f}
+.bare #reading,.bare #player,.bare #zoom,.bare #sceneTop,.bare #tools button:not(#bare),.bare #wash{display:none}
+.bare #tools #bare{display:flex;opacity:.6}
+@media (min-width:761px) and (max-height:800px){#reading{top:52%;max-height:calc(100dvh - 158px);padding:17px 21px 11px}#paperText{padding-top:12px}#note{font-size:14px;margin:13px 0}#sheetFoot{padding-top:6px}}
+@media (max-width:990px){#reading{width:355px}#library[open]{padding:21px}#grades button{padding:4px 10px}#entries strong{font-size:15px}}
+@media (max-width:760px){
+ #library[open]{width:95vw;height:91dvh;padding:19px 16px}
+ #entries{grid-template-columns:minmax(0,1fr);padding-right:0}
+ #entries button{height:69px;gap:6px;padding:0}
+ #entries strong{font-size:15px}#entries em{font-size:13px}#entries small{width:24px;font-size:13px}
+ #entries span{font-size:12px}
+ #grades{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:8px 0 10px}
+ #grades button{padding:3px 5px;font-size:13px;height:28px}
+ #sceneTop button{height:34px;gap:2px;font-size:13px;padding:0 9px}#sceneTop svg{width:16px}
+ .reading #sceneTop{gap:5px}
+ #reading{width:min(96vw,500px);max-height:44dvh;top:auto;bottom:max(10px,env(safe-area-inset-bottom));padding:12px 17px 8px}
+ .reading #zoom{display:none}
+ #paperText{padding-top:8px}#poemTitle{font-size:18px}
+ #place{font-size:23px}#modern{font-size:12px}#sheetHead{gap:7px;padding-bottom:5px}
+ #author{font-size:13px;margin:6px 0}#note{font-size:13px;line-height:1.65;margin:9px 0}
+ #verse button{letter-spacing:0;line-height:1.65;min-height:1.73em}
+ #sheetFoot{padding-top:3px}
+ .reading #player{left:50%;bottom:calc(var(--cardH) + 4px);width:72vw;height:33px;min-width:239px;gap:7px;padding:2px 12px 2px 6px;font-size:12px}
+ #replay svg{width:16px}
+ #dock sup{font-size:9px;letter-spacing:0}
+}
+@media(max-height:530px){
+ #reading{width:42vw;max-height:calc(100dvh - 72px);right:11px;left:auto;transform:none;top:61px;bottom:auto;padding:14px 16px 10px}
+ #sheetHead{top:0;position:static;background:none}
+ .reading #player{bottom:10px;left:28%;min-width:205px;width:42vw}
+ #library[open]{height:95dvh;padding:14px 18px}
+ #grades{display:flex;padding:5px 0}#library .head{margin-bottom:7px}
+}
+#goldHour{position:absolute;inset:0;pointer-events:none;background:linear-gradient(168deg,#f37c36ba,#e5792826 55%,#9033344a);mix-blend-mode:soft-light}
+#tools{z-index:4}
+#tools #weatherBtn{width:auto;border-radius:26px;padding:0 15px;font:600 15px Georgia,var(--serif);font-variant-numeric:tabular-nums}
+#weatherBtn svg{color:#af5b23}
+#climate{position:absolute;top:calc(var(--edge) + 56px);right:var(--edge);width:min(317px,94vw);padding:21px 25px 17px;z-index:8;max-height:calc(100dvh - 110px);overflow:auto;touch-action:pan-y}
+#climate .head{margin:0 0 11px}
+#climate h2{font-size:25px}#climate .head button{width:28px;height:28px}
+#seasons{display:flex;justify-content:space-between;gap:9px}
+#seasons button{font:22px var(--brush);border-radius:6px;color:#173b34;width:100%;height:42px;background:#eadab4aa;transition:all .25s}
+#seasons button[aria-pressed=true]{background:#346258;color:#fff8e2}
+#seasons button:nth-child(3)[aria-pressed=true]{background:#ab4e29}
+#seasons button:nth-child(4)[aria-pressed=true]{background:#54778d}
+#climate .line,.routebar,#routeStop>div,.stepTools{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#climate .line{margin:15px 0 14px;font-weight:bold;font-size:15px}
+#climate hr{width:100%;opacity:.55}#climate output{margin-left:auto;color:var(--red);font:15px Georgia}
+#hours{width:100%;margin:0;accent-color:var(--red);cursor:pointer;touch-action:none}
+:is(#climate,#mixPanel) .switch{border-radius:18px;width:38px;height:22px;background:#b3a98e;justify-content:flex-start;padding:3px}
+:is(#climate,#mixPanel) .switch:after{content:'';width:16px;height:16px;border-radius:50%;background:#fff7e4;transition:transform .22s}
+:is(#climate,#mixPanel) .switch[aria-pressed=true]{background:#30564b}
+:is(#climate,#mixPanel) .switch[aria-pressed=true]:after{transform:translateX(16px)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:#735636}
+#climateReset{display:flex;font-size:14px;border:1px solid #a98556;border-radius:6px;margin:16px auto 0;width:100%;height:32px}
+#voices{display:flex;align-items:center;gap:3px;margin-top:11px;color:#715b35;flex:none}
+#voices button{width:auto;height:27px;font:600 13px var(--serif);padding:0 9px;border-radius:5px}
+#voices [aria-pressed=true]{background:#254b46;color:#ffefca}
+#voices button[aria-pressed=true]:hover{color:#ffefca;background:#37695f}
+#speaker{font-size:13px;margin-left:auto}
+#pace{font:13px var(--serif);border:0;color:#5a492f;background:transparent;cursor:pointer;padding:1px 0}
+#speak{white-space:nowrap;margin-left:6px;font:600 14px var(--serif);gap:5px;color:#ffe2a2}
+#speak[aria-pressed=false]{color:#f9efdf}
+#speak svg{width:18px;height:18px}
+#poetList[open]{display:flex;flex-direction:column;width:min(850px,95vw);height:min(765px,90dvh);padding:25px 33px;overflow:hidden}
+#poetQuery{border:1px solid #bda477;background:#fffdf185;flex:none;width:100%;height:41px;padding:7px 12px;border-radius:6px;font:16px var(--serif);color:var(--ink);outline-color:#af6139;user-select:text;-webkit-user-select:text}
+#poets{display:grid;grid-template-columns:repeat(3,1fr);align-content:start;overflow:auto;scrollbar-color:#bb9865 transparent;scrollbar-width:thin;touch-action:pan-y;gap:0 18px;margin-top:14px}
+#poets button{border-radius:0;width:100%;height:84px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:6px 2px;text-align:left;padding:13px 7px;border-top:1px solid #be955449}
+#poets button:hover,#stopList button:hover,#routeWorks button:hover{background:#e0c3884d}
+#poets strong{font:25px var(--brush)}
+#poets span{font:14px var(--serif);color:#a03b28}
+#poets small{grid-column:1/-1;font:13px var(--serif);color:#725837}
+#emptyPoet{margin:auto}
+#itinerary{display:none}
+.tracing:not(.reading) #itinerary{display:flex}
+.tracing #labels,.tracing #dock,.tracing #orientation,.tracing #rivers,.tracing header,.tracing #elevation,.reading #trailPins,.reading #goldHour{display:none}
+#itinerary{position:absolute;left:var(--edge);top:var(--edge);bottom:var(--edge);width:min(338px,34vw);padding:22px 23px;flex-direction:column;gap:10px;z-index:3;overflow:auto;touch-action:pan-y;scrollbar-width:thin}
+#itinerary .head{gap:12px;margin:0}
+#itinerary .head button{height:29px;width:29px}
+#itinerary #switchPoet,#viewRoute{width:auto;font-size:14px;gap:4px;color:#854328;border-radius:0}
+#viewRoute{height:auto}
+#viewRoute svg{height:16px;width:16px}
+#routeSummary{color:#7d633a;font-size:13px}
+#routeStop{background:#204942;color:#fff0ce;padding:11px 14px 12px;border-radius:6px}
+#stepTitle{font:25px var(--brush)}
+#trackNo{font:14px Georgia;color:#efd694}
+#stepNote{font-size:14px;margin-top:5px;line-height:1.55}
+.stepTools button{height:29px}
+.stepTools button:disabled{opacity:.32;cursor:default}
+.stepTools #routeAuto{width:auto;color:var(--red);font-weight:bold;margin:auto}
+#stopList{position:relative;overflow:auto;flex:1 1 211px;min-height:72px;touch-action:pan-y;scrollbar-width:thin}
+#stopList button{border-radius:0;display:grid;grid-template-columns:22px 1fr;column-gap:6px;row-gap:4px;height:auto;text-align:left;width:100%;padding:8px 6px;border-top:1px solid #af7c4938}
+#stopList button.now{color:var(--red);background:#bc4c2511}
+#stopList button em{font:14px Georgia;color:#9e7348}
+#stopList button span{font-size:13px;grid-column:2;color:#775e3b}
+.works h3{font-size:14px;letter-spacing:.17em;margin:0 0 8px;color:#73462d}
+#routeWorks{max-height:138px;overflow:auto;touch-action:pan-y;display:flex;flex-wrap:wrap;gap:6px;scrollbar-width:thin}
+#routeWorks button{width:auto;height:auto;border:1px solid #a47f4d85;border-radius:4px;padding:5px 7px;font-size:13px}
+#routeRefs{font-size:12px;color:#7d613d}
+#routeRefs summary{cursor:pointer}#routeRefs p{line-height:1.6;margin-top:6px}
+#routeRefs a{display:block;color:#27605b;margin-top:5px}
+#trailPins{pointer-events:none;position:absolute;inset:0}
+#trailPins button{position:absolute;left:0;top:0;pointer-events:auto;gap:4px;background:#173c38ef;color:#fff1ca;padding:2px 8px 2px 3px;border-radius:20px;border:1px solid #edd59a;font-size:14px;white-space:nowrap;box-shadow:0 3px 7px #2813094a}
+#trailPins button span{display:grid;place-items:center;background:#fff4d6;color:#74452f;font:600 12px Georgia;width:19px;height:19px;border-radius:50%}
+#trailPins button.slim{padding:2px}#trailPins button.slim b{display:none}
+#trailPins button.now,#trailPins button:hover{background:#af412b;z-index:2}
+#trailPins button.now:after{content:'';position:absolute;border:5px solid transparent;border-top-color:#af412b;left:45%;bottom:-10px}
+#trailPins button.arrived span{background:#f5c17e}
+#trailPins button.now{font-size:16px;height:31px}
+#dock button{padding:0 18px}
+#dock #tracks{color:#fff3d8}
+@media(max-width:1060px){#dock button{padding:0 12px}#orientation p{display:none}#itinerary{padding:17px 16px}}
+@media(max-width:760px){
+ #tools #weatherBtn{width:34px;height:34px;padding:0}
+ #tools{gap:5px}
+ #tools #screen{display:none}
+ #climate{top:59px;max-height:calc(100dvh - 72px)}
+ #dock{padding:4px 7px;max-width:97vw;gap:0}
+ #dock button{padding:0 9px;font-size:13px;letter-spacing:0;gap:4px;min-height:39px}
+ #dock button:not(#cruise) i{display:none}
+ #dock #cruise i{width:27px;height:27px}
+ #dock #cruise{padding-left:2px}
+ #dock sup{margin-left:2px}
+ #voices{margin-top:6px;height:23px}
+ #voices button{font-size:12px;padding:0 8px;height:23px}
+ #speaker,#pace{font-size:12px}
+ #speak{font-size:12px;gap:3px}
+ #speak svg{width:15px;height:15px}
+ .reading #player{width:min(90vw,420px)}
+ #itinerary{top:auto;bottom:8px;left:2vw;width:96vw;max-height:44dvh;padding:12px 16px;gap:7px;display:none}
+ #travelTitle{display:none}
+ #itinerary .head{margin:0}#itinerary .head h2{font-size:24px}
+ .routebar{position:absolute;right:57px;top:20px}
+ #routeSummary{display:none}#stepTitle{font-size:19px}
+ #routeStop{padding:7px 12px}#stepNote{font-size:13px;margin:2px 0}
+ #stopList{display:flex;gap:5px;min-height:32px;flex:0 0 34px;touch-action:pan-x;overflow:auto;scrollbar-width:none}
+ #stopList button{width:auto;height:33px;display:flex;white-space:nowrap;font-size:13px;flex:none}
+ #stopList button span,.works h3{display:none}
+ #routeWorks{flex-wrap:nowrap;touch-action:pan-x;scrollbar-width:none}
+ #routeWorks button{white-space:nowrap;flex:none}
+ .tracing:not(.reading) #zoom{bottom:auto;top:68px}
+ #poetList[open]{padding:17px}
+ #poets{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px}
+ #poets small{font-size:12px}
+ #poets button{height:76px;padding:10px 3px}
+}
+@media(max-width:366px){#dock button{font-size:12px;padding:0 7px}#tools #weatherBtn{width:29px;height:29px}#tools{gap:3px}#dock sup{display:none}#poets small{font-size:11px}}
+@media(max-height:530px){.reading #player{min-width:260px;width:46vw}#voices{margin-top:3px}}
+#routeStop #atStop{padding:3px 6px;display:block;height:auto;width:auto;font-size:12px;border:1px solid #ffe1a452;color:#ffda9d;border-radius:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-right:auto}
+#routeStop #atStop:hover{background:#fff0ce18}
+#stepTitle,#trackNo{flex:none}
+#reading #author{width:auto;min-height:20px;height:auto;border-radius:3px;padding:0 5px;display:inline-flex}
+#reading #author:after{content:"↗";font:12px Georgia;opacity:.75}
+#sheetFoot button:disabled{opacity:.38;cursor:default}
+@media(max-width:760px){#reading #author{min-height:17px}.works{flex:none}#routeStop #atStop{max-width:53%}}
+#trailPins button:before{content:"";pointer-events:none;position:absolute;z-index:-1;left:11px;top:11px;width:var(--stem,0px);height:1px;transform:rotate(var(--turn));transform-origin:0 0;background:#8e401d;box-shadow:0 1px #ffe6b4}
+#trailPins button span,#trailPins button b{position:relative;z-index:1}
+/* 十二时辰 */
+#branches{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:0 0 12px}
+#branches button{display:flex;flex-direction:column;gap:1px;padding:5px 0 6px;background:#e8d8b384;border:1px solid #aa805638;border-radius:6px}
+#branches b{font:22px/1.2 var(--brush)}
+#branches small{font-size:11px}
+#branches button:hover{border-color:#a67a49}
+#branches button[aria-pressed=true]{background:#9c3927;color:#fff7e0}
+#climate output{font:bold 15px var(--serif)}
+#climateNote{font-size:13px;line-height:1.7;color:#6a512e;margin:6px 0 0}
+#climateReset{margin-top:10px}
+#hours{height:20px}
+/* 一站一景 */
+#visitFoot{display:flex;align-items:center;gap:7px;flex:none;border-top:1px solid #ab7c4657;padding:8px 0 0;font-size:14px;font-weight:600}
+#visitFoot svg{width:17px}
+#visitFoot #skipVisit{width:auto;margin-left:auto;gap:1px;flex:none;font-size:14px;color:var(--red);padding:0 3px}
+#stepTitle,#trackNo{white-space:nowrap;flex:none}
+#stepTitle{font-size:clamp(19px,2.04vw,25px)}
+#stepNote{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#routeStop{position:relative;overflow:hidden;flex:none}
+#travelMeter{position:absolute;inset:auto 0 0;height:3px;background:#ffffff26}
+#travelMeter i{background:#ffd492;width:100%;height:100%;transform-origin:left}
+#stopList button{grid-template-columns:22px 1fr auto}
+#stopList button span{grid-column:2/-1}
+#stopList small{color:#924628;font-size:12px;grid-column:3;grid-row:1}
+#stopList button[data-poems] strong{display:flex;align-items:center;gap:6px}
+#stopList button[data-poems] strong:after{content:"";width:6px;height:6px;border-radius:50%;background:#bd643c}
+#trailPins button.poetic:not(.now):not(.slim) span{background:#ffdf94}
+#itinerary[data-phase=finished] #routeStop{background:#733a2a}
+@media(max-width:970px) and (min-width:761px){#trackNo{font-size:12px}#stepTitle{font-size:19px}#routeStop{padding:9px}#stepNote{font-size:13px}#itinerary{width:300px}}
+@media(max-width:760px){
+ #tools #weatherBtn{width:auto;padding:0 11px}
+ #weatherBtn i{display:none}
+ #tools #seasonLabel{display:inline;letter-spacing:0;font-size:13px}
+ #visitFoot{padding-top:3px;gap:4px;font-size:13px}
+ #visitFoot #skipVisit{font-size:13px}
+ #stepTitle{font-size:19px}
+ #stopList small{font-size:11px}
+ #stopList button[data-poems] strong:after{display:none}
+}
+@media(max-width:370px){
+ #tools #weatherBtn{padding:0 6px}
+ #tools #seasonLabel{font-size:12px}
+ .reading #sceneTop button{padding:0 6px}
+ #visitFoot>i{display:none}
+}
+@media(max-width:344px){
+ #tools #weatherBtn{padding:0 4px}
+ #tools{gap:2px}
+ .reading #sceneTop button i{display:none}
+ #visitFoot,#visitFoot #skipVisit{font-size:12px}
+}
+#branches button{height:53px}
+@media(max-width:412px){
+ body:not(.tracing):not(.reading) #tools #weatherBtn{padding:0 7px}
+ #brand{font-size:clamp(24px,6.7vw,28px)}
+ header{left:11px}
+}
+@media(max-width:368px){
+ body:not(.tracing):not(.reading) #tools #weatherBtn{padding:0 4px}
+ #brand .seal{display:none}
+}
+/* 环境音、朗读来源 */
+#tools #soundBtn[aria-expanded=true]{background:#244e47;color:#fff3d4}
+#mixPanel{position:absolute;top:calc(var(--edge) + 56px);right:var(--edge);width:min(310px,calc(100vw - 24px));padding:18px 23px;max-height:calc(100dvh - 110px);overflow:auto;touch-action:pan-y;z-index:9}
+#mixPanel h2{font:27px var(--serif);letter-spacing:.08em}
+#mixPanel .head{margin:0 0 15px}
+#mixPanel .close{height:28px;width:28px}
+.mixRow{display:flex;align-items:center;gap:10px}
+#volumeLabel{margin-left:auto;font:15px Georgia;color:var(--red)}
+#volume{width:100%;accent-color:#a6422f;cursor:pointer;margin:14px 0 13px;touch-action:none}
+#soundNote{font-size:18px;font-weight:600;letter-spacing:.04em}
+#autoLevel{font-size:13px;margin:6px 0 0;color:#836641}
+.mixInfo{font:13px/1.65 var(--serif);color:#6d5733;margin-top:15px;padding-top:12px;border-top:1px solid #b99c6463}
+.mixInfo p+p{margin-top:7px}
+.mixInfo a{color:#22594e;text-underline-offset:3px}
+#voices button{padding:0 clamp(5px,.6vw,8px);flex:none}
+#speaker{flex:none;font-weight:600}
+
+@media(min-width:761px) and (max-width:900px){
+ #tools{gap:7px}#tools #elevation,#tools #openAlbum{padding:0 11px}#tools #openAlbum span{display:none}
+ #brand{font-size:47px}
+}
+@media(max-width:760px){
+ #mixPanel{top:58px;max-height:calc(100dvh - 72px)}
+ #library .head{gap:9px}
+ #library .head span{letter-spacing:0}
+ #voices button{font-size:12px;padding:0 7px}
+}
+@media(max-width:425px){
+ body:not(.reading) #tools #light{position:absolute;right:0;top:42px}
+ .tracing:not(.reading) #zoom{top:101px}
+ #library .head{gap:7px}#library .head h2{font-size:23px}
+ 
+ .reading #sceneTop button{padding:0 6px}
+}
+@media(max-width:382px){
+ #voices button{padding:0 5px}#speaker{font-size:11px}
+ #library .head h2{font-size:21px}
+ .reading #sceneTop button i{display:none}
+ #tools{gap:3px}
+}
+@media(max-width:355px),(max-height:530px) and (max-width:760px){
+ #voices button{padding:0 4px}#voices{gap:1px}
+ 
+}
+.mixInfo a[download]{white-space:nowrap}
+@media(min-width:426px) and (max-width:460px){
+ body:not(.reading) #tools{gap:4px}
+ body:not(.reading) #brand{font-size:26px}
+}
+@media(max-width:340px){
+ #library .head h2{font-size:19px}
+ #library .head{gap:5px}
+ #tools #weatherBtn{height:28px}
+ #voices button{font-size:11px;padding:0 3px}
+}
+
+
+#voices [hidden]{display:none}
+#reading{isolation:isolate;background:#fff5de}
+#reading:before{content:'';position:absolute;inset:5px;z-index:-1;pointer-events:none;background:linear-gradient(#fff7e4e8 5%,#fff6e0c9 56%,#fff4d9ae 83%,#fff2d8da),var(--art) center 48%/cover;border-radius:6px;border:1px solid #976b3444}
+#reading #showArt{margin-left:auto;color:#993e29;width:auto;height:30px;border-radius:4px;gap:4px;font:600 14px var(--serif)}#showArt svg{width:17px}#reading #back{margin-left:0}#sheetHead{gap:7px}#sheetHead #modern{font-size:11px}#note,#verse{text-shadow:0 1px 3px #fff7e4}
+#artDialog{width:min(94vw,460px);padding:15px 18px 18px;background:#fcf5e6;color:var(--ink);border:1px solid #cfb787;border-radius:13px;max-height:96dvh;overflow:auto;touch-action:pan-y;box-shadow:0 20px 90px #07151566;text-align:center}
+#artDialog header,#artDialog nav,#artDialog footer{display:flex;align-items:center;justify-content:center;gap:8px}#artDialog header{justify-content:space-between}#artName{font:24px var(--brush);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}#closeArt{font:26px serif;width:32px;height:32px;flex:none}
+#artDialog nav{margin:6px auto 12px;font-size:15px}#artDialog nav button{padding:6px 14px;border-bottom:2px solid transparent}#artDialog nav [aria-pressed=true]{color:#9c3625;border-color:#9c3625;font-weight:bold}
+#artPreview{display:block;max-width:100%;max-height:calc(94dvh - 205px);width:auto;height:auto;margin:auto;box-shadow:0 4px 14px #59442226;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}#artPreview:not([src]){visibility:hidden;height:33vh}#artStatus{font:13px/32px var(--serif);color:#775936;min-height:32px}#artDialog footer>*{display:grid;place-items:center;flex:1;border-radius:6px;height:42px;border:1px solid #ab9369;font:600 14px var(--serif);color:var(--ink);text-decoration:none}#artDialog #saveArt{background:#194942;color:#fffaeb;border-color:#194942}
+@media(max-width:390px){#sheetHead #modern{display:none}#artDialog{padding:12px}#artDialog footer>*{font-size:13px}}
+#artDialog header{position:static;pointer-events:auto;filter:none;color:inherit}#artDialog footer [hidden]{display:none}
+#paperText{color:#34423c}#paperText #poemTitle{font-weight:500;color:#36463f;font-size:clamp(18px,1.5vw,22px)}#paperText #author{color:#79634a}#paperText #note{color:#5e594d}
+
+/* The album shares the library filters and keeps the complete painting uncropped. */
+#library #album{margin-left:auto;width:auto;height:32px;border:1px solid #ac8c588a;padding:0 12px;border-radius:18px;gap:6px;color:#79472e}
+#library #album b{font:500 15px var(--serif)}
+#album svg{width:17px;height:17px}
+#library #album[aria-pressed=true]{color:#f7f0d9;background:#244e47;border-color:#244e47}
+#library .head .close{margin-left:0}
+#entries.album{grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 16px;padding:3px 8px 12px 3px}
+#entries.album button{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:start;align-items:baseline;gap:8px 4px;padding:0;border:none;height:auto;min-width:0;border-radius:3px;background:none}
+#entries.album img{display:block;grid-column:1/-1;width:100%;aspect-ratio:2/3;object-fit:contain;background:#e6d9bb;border-radius:3px;box-shadow:0 1px 4px #3d2b0c30;transition:box-shadow .3s}
+#entries.album button:hover img{box-shadow:0 4px 12px #39261145}
+#entries.album small,#entries.album span{display:none}
+#entries.album strong{font:600 15px/1.4 var(--serif)}
+#entries.album em{font-size:12px}
+#artDialog #artPrev,#artDialog #artNext{padding:5px;flex:none;border:0;width:32px;height:32px}
+#artDialog #artPrev{margin-right:auto}#artDialog #artNext{margin-left:auto}
+#artDialog.fromAlbum #artPreview{max-height:max(160px,calc(94dvh - 248px));touch-action:pan-y}
+#artDialog #enterPoem{color:#285047;height:34px;margin-top:4px;font:500 15px var(--serif);gap:4px}
+#enterPoem svg{width:15px;height:15px}
+#artDialog.fromAlbum #artStatus{min-height:24px;line-height:22px;margin-bottom:6px}
+#artDialog header{transition:none}
+#artDialog #artName{font-size:clamp(18px,5.4vw,25px);line-height:1.3}
+@media(max-width:840px){#entries.album{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:610px){#entries.album{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px;padding-right:3px}#entries.album button{grid-template-columns:minmax(0,1fr);gap:5px;text-align:center}#entries.album strong{font-size:14px}#entries.album em{margin:0;font-size:12px}}
+@media(max-width:420px){#entries.album{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px}#entries.album button{grid-template-columns:minmax(0,1fr) auto;text-align:left}#library #album{padding:0 8px}#artDialog nav button{padding:6px 8px}}
+@media(max-width:350px){#library #album i{display:none}#library #album b{font-size:13px}#artDialog nav{gap:3px}#artDialog nav button{font-size:14px;padding:6px 4px}}
+
+#voices{gap:8px;min-width:0;font-size:13px}
+#voiceChoice{min-width:0;flex:1;max-width:60%;padding:4px 3px;border:none;border-radius:4px;background:#ecd6a962;color:var(--ink);font:inherit;text-overflow:ellipsis}
+#speaker{max-width:35%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#805436;font-weight:400}
+#pace{flex:none;margin-left:auto}
+@media(max-width:400px){#voices{font-size:12px;gap:4px}#speaker{font-size:11px}}

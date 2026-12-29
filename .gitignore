@@ -1,0 +1,8 @@
+node_modules
+.DS_Store
+.env*
+*.log
+dist/
+test-results/
+playwright-report/
+tang-poetry-map.html

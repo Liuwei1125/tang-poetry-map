@@ -1,0 +1,13 @@
+{
+  "name": "tang-poetry-map",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "offline": "node build.mjs --offline",
+    "test": "node tests/smoke.mjs"
+  },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "esbuild": "0.28.2", "playwright": "1.66.1" }
+}
