@@ -213,6 +213,12 @@ export function ambience(){
     },true);
     document.addEventListener('visibilitychange',focus);
     new MutationObserver(focus).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
-    return {travelSeconds,map,poem,duck,progress,jump,pause(v){paused=v;focus()},
+    function tap(key,pan,gain){
+        if(!details[key])return;
+        const cfg=details[key].slice();
+        cfg[4]=pan;
+        sound(key,gain*.67,false,cfg,cursor);
+    }
+    return {tap,travelSeconds,map,poem,duck,progress,jump,pause(v){paused=v;focus()},
         get popup(){return !panel.hidden},hide(){panelOpen(false)}};
 }

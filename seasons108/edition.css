@@ -1,0 +1,129 @@
+/* The map keeps its paper interface. The cinema has an independent, collapsible score. */
+#tools #settings{border-radius:32px}
+@media(min-width:1160px){#tools #settings{width:auto;padding:0 15px;font:bold 15px var(--serif)}}
+@media(max-width:1159px){#tools #settings span{display:none}}
+#look{color:#27463f;width:min(92vw,428px);border-radius:16px;padding:26px 30px;touch-action:pan-y;max-height:94dvh;overflow:auto;box-shadow:0 17px 85px #0e222b45;background:#fcf7eb;border:1px solid #c3ac7f}
+#look::backdrop{background:#071e2966;backdrop-filter:blur(6px)}
+#look .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+#look h2{font:31px var(--brush);letter-spacing:.05em}
+#look section{padding:15px 0 14px;border-bottom:1px solid #a188562e}
+#look h3,#look strong{font:bold 16px var(--serif);letter-spacing:.1em;margin:0}
+#look .options{display:flex;gap:8px;margin:9px 0 5px}
+#look .options button{flex:1;border:1px solid #ac8c5c63;border-radius:7px;padding:10px 0;color:#5a594a;font:600 15px var(--serif);overflow:hidden}
+#look .options [aria-pressed=true]{color:#fff8e6;background:#285448;border-color:#285448}
+#look .images button{flex-direction:column;padding:0 0 8px;gap:7px}
+#look img{width:100%;height:clamp(50px,12dvh,93px);object-fit:cover}
+#look p{font:14px/1.65 var(--serif);color:#746449;margin-top:7px;min-height:1.65em}
+#look .line{display:flex;justify-content:space-between;align-items:center}
+#moveSwitch{width:39px;height:23px;border-radius:25px;padding:3px;justify-content:start;background:#b7ad95}
+#moveSwitch:after{content:'';height:17px;width:17px;background:#fff9e9;border-radius:50%;transition:transform .2s}
+#moveSwitch[aria-pressed=true]{background:#30564b}
+#moveSwitch[aria-pressed=true]:after{transform:translateX(16px)}
+#applyLook{display:block;background:#285448;color:#fff6e1;letter-spacing:.13em;margin:17px auto 0;padding:12px;width:100%;border-radius:30px}
+#screening,#pool,#pool canvas,#weave,#veil{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#screening{background:#1f2828 center / cover no-repeat}
+#pool canvas{cursor:grab;display:block;transition:opacity .44s}
+#pool canvas:active{cursor:grabbing}
+#veil,#weave{pointer-events:none}
+#veil{background:linear-gradient(#07151b50,transparent 18%,transparent 77%,#0814194f),radial-gradient(ellipse at 50% 40%,transparent 50%,#15150821)}
+#weave{display:none}
+[data-tone=aged] #pool,[data-tone=aged].reading #world{filter:sepia(.44) saturate(.85) contrast(.93)}
+[data-tone=aged] #weave{display:block;background:repeating-linear-gradient(0deg,#3e291d36,transparent 1px,#ffedc039 2px,transparent 3px),repeating-linear-gradient(90deg,#39220239 0,transparent 1px,#f9dea533 3px,transparent 4px),#c2995980;mix-blend-mode:soft-light}
+[data-active-scene] :is(#wash,#zoom,#goldHour,#openAlbum),[data-active-scene]:not(.expanded) #reading,#fold,#print,#prevShot,#nextShot{display:none}
+[data-active-scene] :is(#fold,#print,#prevShot,#nextShot){display:inline-flex}
+[data-active-scene] #player{left:50%;bottom:max(3dvh,18px);width:min(94vw,540px);height:45px;background:#0a1b2091;border-color:#ffeddc3d;color:#fff6e4;gap:12px;padding:5px 14px;border-radius:50px}
+[data-active-scene] #player button{min-width:21px;min-height:29px}
+[data-active-scene] #player svg{width:18px;height:18px}
+[data-active-scene] #sceneTop{z-index:3;gap:7px}
+[data-active-scene] #tools{gap:7px}
+[data-active-scene] #tools button,[data-active-scene] #sceneTop button{background:#0b1d2380;color:#fff9e8;border:1px solid #fffae52e;box-shadow:none;backdrop-filter:blur(13px);font-weight:500}
+[data-active-scene] #tools button:hover,[data-active-scene] #sceneTop button:hover,[data-active-scene] #sceneTop #fold[aria-expanded=true]{background:#183834d6}
+[data-active-scene] #print svg{width:17px}
+[data-active-scene].expanded #inscription,[data-active-scene].bare #inscription{display:none}
+#inscription{position:absolute;top:18%;left:6.7%;pointer-events:none;display:flex;gap:clamp(22px,2.8vw,61px);align-items:flex-start;color:#fff7e5;text-shadow:0 2px 8px #101713a3,0 0 28px #08171bb3}
+[data-side=right] #inscription{left:auto;right:6.7%;flex-direction:row-reverse}
+[data-ink=dark] #inscription{color:#182d2e;text-shadow:0 1px 8px #fffada,0 0 24px #fff9e2}
+#folio{pointer-events:auto;position:relative;display:flex;align-items:flex-start;gap:8px;writing-mode:vertical-rl;font:clamp(33px,min(3.7vw,6.1dvh),72px)/1.22 var(--brush);letter-spacing:.069em}
+#folio.long{font-size:clamp(24px,min(3.2vw,4.4dvh),52px)}
+#folio b{font-weight:400;max-height:58dvh}
+#folio small{font:clamp(14px,1.13vw,20px)/1.5 var(--serif);position:absolute;right:112%;top:2px;opacity:.91;letter-spacing:.15em;white-space:nowrap}
+#folio i{border:1px solid #ffebcd9e;box-shadow:0 0 0 1px #8e2c1a66;background:#ac3729da;color:#ffedcd;font:18px var(--brush);padding:3px;line-height:18px;border-radius:4px;letter-spacing:0;text-shadow:none;margin-right:.38em}
+#sentence{writing-mode:vertical-rl;font:clamp(25px,min(2.55vw,55dvh / var(--chars,7)),56px)/1.52 var(--brush);letter-spacing:.16em;max-height:60dvh;opacity:.95;padding-top:1.8em}
+#reading:before{background-position:center,var(--face,50%) 48%}
+#artDialog:has(#asWallpaper[aria-pressed=true]){width:min(94vw,980px)}
+[data-tone=aged] #artDialog:has(#asWallpaper[aria-pressed=true]){width:min(94vw,460px)}
+@media(max-width:1000px){
+ [data-active-scene] #tools button{height:36px;width:36px}
+ [data-active-scene] #tools #weatherBtn{width:auto}
+ [data-active-scene] #sceneTop button{font-size:14px;height:36px;padding:0 11px}
+ #look{padding:19px 22px}
+}
+@media(max-width:760px),(max-height:530px){
+ #tools #settings span,[data-active-scene] #screen,[data-active-scene] #sceneTop #print,[data-active-scene] #sceneTop button i{display:none}
+ [data-active-scene] #sceneTop{gap:4px;left:10px;top:12px}
+ [data-active-scene] #tools{gap:4px;right:10px;top:12px}
+ [data-active-scene] #tools button{width:32px;height:32px}
+ [data-active-scene] #sceneTop button{padding:0 8px;font-size:13px;height:32px}
+ [data-active-scene] #tools #weatherBtn{padding:0 8px;width:auto}
+ [data-active-scene] #seasonLabel{display:inline;font-size:12px}
+ [data-active-scene] #player{width:min(94vw,408px);gap:5px;bottom:max(14px,env(safe-area-inset-bottom));height:38px;font-size:12px;padding:3px 9px}
+ [data-active-scene] #player #speak{margin:0}
+ [data-active-scene].expanded #player{bottom:calc(var(--cardH) - 3px + env(safe-area-inset-bottom))}
+ #inscription,[data-side=right] #inscription{inset:0;display:block}
+ #folio{position:absolute;left:12vw;top:13dvh;font-size:min(7.4vw,4.6dvh)}
+ #folio.long{font-size:min(6.4vw,3.4dvh)}
+ [data-side=right] #folio{left:auto;right:6vw}
+ #folio small{font-size:12px}
+ #folio i{font-size:13px;line-height:13px;padding:2px}
+ #sentence{position:absolute;left:0;right:0;bottom:max(10.7dvh,75px);writing-mode:horizontal-tb;text-align:center;font-size:min(7.2vw,84vw / var(--chars,7));padding:0;letter-spacing:.13em;text-shadow:0 1px 5px #0b191a,0 0 18px #031a1b;color:#fff7e9}
+ #veil{background:linear-gradient(#07151b70,transparent 15%,transparent 65%,#07151b99)}
+}
+@media(max-width:420px){
+ body:not(.reading) #tools #settings{position:absolute;top:42px;right:78px}
+ [data-active-scene] #tools{gap:3px;right:7px}
+ [data-active-scene] #sceneTop{left:7px;gap:3px}
+ [data-active-scene] #sceneTop button{padding:0 6px}
+ [data-active-scene] #tools #weatherBtn{padding:0 6px}
+ #look h3,#look strong{font-size:15px}
+ #look .options button{font-size:14px}
+}
+@media(max-width:366px){
+ [data-active-scene] #tools button{width:29px;height:29px}
+ [data-active-scene] #sceneTop button{padding:0 5px;height:29px;font-size:12px}
+ [data-active-scene] #tools #weatherBtn{padding:0 4px}
+ [data-active-scene] #tools #seasonLabel{font-size:11px}
+}
+@media(max-height:530px){
+ [data-active-scene].expanded #player{bottom:10px;left:28%;width:48vw}
+ #sentence{font-size:6dvh;bottom:60px}
+ #folio{left:7vw;top:19dvh;font-size:7dvh}
+ #folio.long{font-size:4.7dvh}
+ #look{padding:16px 22px}
+}
+@media(prefers-reduced-motion:reduce){#pool canvas{transition:none}}
+[data-tone=clear] #stage:after,[data-tone=clear] .sheet:after,[data-tone=clear] #introVeil:after,[data-tone=clear] #cardBook:after{display:none}
+[data-tone=aged] #reading:before{background-position:center,50% 48%}
+#look .options button{height:auto}
+#look .options button:hover{box-shadow:inset 0 0 0 1px #827552}
+#look #applyLook{height:auto}
+#look #done{margin-left:auto}
+#look #moveSwitch{width:39px;height:23px}
+#screening canvas{outline:none}
+[data-active-scene] #sceneTop button{white-space:nowrap}
+[data-active-scene] #player button:disabled{opacity:.4;cursor:default}
+@media(min-width:761px) and (min-height:531px){
+ [data-side=right] #inscription{gap:clamp(38px,4vw,89px)}
+ #folio small{max-height:53vh}
+ [data-active-scene] #folio{margin-left:1vw}
+}
+[data-active-scene] #folio{color:inherit;text-shadow:inherit}
+[data-active-scene] #fold{display:inline-flex}
+#look button:focus-visible{outline-offset:1px}
+#look .images button{justify-content:flex-start}
+[data-active-scene] #sceneTop #fold{min-width:42px}
+@media(max-width:485px){
+ body:not(.reading) #tools #settings{position:absolute;top:42px;right:78px}
+}
+@media(max-width:400px){
+ .reading[data-mode=classic] #tools #openAlbum{display:none}
+}

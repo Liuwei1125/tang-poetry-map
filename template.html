@@ -1,11 +1,17 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#f7efd7"><meta name="description" content="在三维山水间读 108 首唐诗，随 42 位诗人策马、行舟，赏四时风景，听诗与山河。"><link rel="icon" href="data:,"><title>唐诗地图 · 山河行旅卷</title><style>/*styles*/</style></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#f7efd7"><meta name="description" content="在三维山水间读 108 首唐诗，随 42 位诗人策马、行舟，赏四时风景，听诗与山河。"><link rel="icon" href="data:,"><title>唐诗地图 · 诗境</title><style>/*styles*/</style></head>
 <body>
 <main id="stage" aria-label="唐诗地图三维场景">
 <canvas id="world"></canvas>
+<div id="screening" hidden><div id="pool"></div><div id="veil"></div><div id="weave"></div></div>
+<div id="inscription" hidden>
+ <button id="folio" title="展开诗文与朗读选择"><small id="byline"></small><b id="captionTitle"></b><i>唐</i></button>
+ <div id="sentence" aria-live="off"></div>
+</div>
 <div id="sky"><canvas id="dawn"></canvas><canvas id="dusk"></canvas></div><div id="wash"></div><div id="goldHour"></div><div id="trailPins"></div>
 <div id="rivers"></div><div id="labels"></div>
 <header><div id="brand"><h1>唐诗地图</h1><span class="seal">大唐</span></div><div id="caption"><i></i>山河行旅卷<i></i></div></header>
+<button id="openCards" aria-haspopup="dialog" aria-controls="cardBook"><span id="fan" aria-hidden="true"></span><span>集诗卡 <small id="tally"></small></span></button>
 <div id="sceneTop"><button id="returnMap"><i data-icon="left"></i>地图</button><button id="browse"><i data-icon="book"></i>目录</button></div>
 <nav id="tools" aria-label="画面选项">
 <button id="weatherBtn" aria-label="四季与昼夜" aria-expanded="false"><i data-icon="season"></i><span id="seasonLabel">春 · 巳时</span></button>
@@ -14,6 +20,7 @@
 <button id="light" title="切换夜景" aria-label="切换夜景"><i data-icon="moon"></i></button>
 <button id="bare" aria-label="隐去诗页" title="隐去诗页"><i data-icon="eye"></i></button>
 <button id="soundBtn" aria-label="环境音与朗读" title="环境音与朗读" aria-controls="mixPanel" aria-expanded="false"><i data-icon="wave"></i></button>
+<button id="settings" aria-haspopup="dialog" aria-label="画面设置" title="画面设置 · 诗境与画风"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg><span>设置</span></button>
 <button id="motion" title="暂停动画" aria-label="暂停动画"><i data-icon="pause"></i></button>
 <button id="screen" title="全屏" aria-label="全屏"><i data-icon="expand"></i></button>
 </nav>
@@ -27,6 +34,20 @@
 </nav>
 <div id="player"><button id="speak" aria-label="开启朗读" aria-pressed="false" title="开启朗读"><i data-icon="voice"></i><span>朗读</span></button><button id="replay" title="重播诗境" aria-label="重播诗境"><i data-icon="redo"></i></button><span id="played"></span><input type="range" min="0" max="1000" value="0" aria-label="动画进度" id="seek"><span id="endtime"></span></div>
 </main>
+<section id="overture" hidden aria-label="唐诗地图开场">
+ <div id="introVeil"></div><canvas id="starDust"></canvas><div id="skyCards" aria-hidden="true"></div>
+ <div id="introTitle"><div>唐诗地图<span class="seal">大唐</span></div><p>一百零八首 · 山河行旅卷</p></div>
+ <button id="skipIntro">跳过开场<i data-icon="right"></i></button>
+</section>
+<dialog id="cardBook" aria-labelledby="cardName">
+ <div class="cardHeading"><h2 id="cardName">诗卡集</h2><p><strong id="collected">0</strong> / 108</p>
+ <button id="revisit"><i data-icon="redo"></i>重播开场</button><button class="close" aria-label="关闭诗卡集"><i data-icon="close"></i></button></div>
+ <div id="meter"><i></i></div>
+ <p id="cardHint"></p>
+ <div id="cardTabs" role="group" aria-label="筛选诗卡"><button data-show="all" aria-pressed="true">全部</button><button data-show="lit" aria-pressed="false">已点亮</button><button data-show="unlit" aria-pressed="false">待点亮</button><button id="drawCard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 6 12 11 12h4m-3-3 3 3-3 3M3 18h3q2 0 4-4m4-5q1.5-3 3-3h4m-3-3 3 3-3 3"/></svg><span>抽一首</span></button></div>
+ <div id="cardList"></div><p id="cardEmpty" hidden></p>
+</dialog>
+<div id="earned" role="status" aria-live="polite" hidden><div><img alt=""></div><p><small></small><b></b></p></div>
 <aside id="reading" class="sheet" hidden aria-label="诗词赏读">
 <div id="sheetHead"><span id="place"></span><span id="modern"></span><button id="same"></button><button id="showArt" title="分享诗笺，保存无字壁纸"><svg viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/></svg>分享</button><button id="back" aria-label="关闭诗页，回到地图" title="回到地图"><i data-icon="close"></i></button></div>
 <div id="voices"><label for="voiceChoice">音色</label><select id="voiceChoice" aria-label="朗读音色"></select><small id="speaker" aria-live="polite"></small><select id="pace" aria-label="朗读速度"><option value=".85">0.85 倍</option><option value="1" selected>1.0 倍</option><option value="1.15">1.15 倍</option><option value="1.3">1.3 倍</option></select></div>
@@ -68,5 +89,16 @@
 <div id="grades"></div><div id="entries"></div><p id="noResults" hidden>没有找到匹配的诗，试试换个词或年级。</p>
 </dialog>
 <dialog id="artDialog" aria-labelledby="artName"><header><h2 id="artName"></h2><button id="closeArt" class="close" aria-label="关闭分享">×</button></header><nav><button id="artPrev" hidden aria-label="上一幅"><i data-icon="left"></i></button><button id="asPoster">诗文长笺</button><button id="asWallpaper">无字壁纸</button><button id="artNext" hidden aria-label="下一幅"><i data-icon="right"></i></button></nav><img id="artPreview" alt=""><button id="enterPoem" hidden>入诗听读<i data-icon="right"></i></button><p id="artStatus" aria-live="polite"></p><footer><a id="saveArt" download>保存图片</a><button id="sendArt">分享图片</button><button id="linkArt" title="复制本诗链接">复制链接</button></footer></dialog>
+<dialog id="look" class="sheet" aria-labelledby="lookHeading">
+ <div class="head"><h2 id="lookHeading">画面设置</h2><button class="close" id="done" aria-label="关闭画面设置"><i data-icon="close"></i></button></div>
+ <section><h3>诗境</h3>
+ <div class="options" role="group" aria-label="诗境模式"><button data-mode="depth">3D 入画</button><button data-mode="flat">2D 观画</button><button data-mode="classic">原版模型</button></div>
+ <p id="modeNote"></p></section>
+ <section><h3>画风</h3>
+ <div class="options images" role="group" aria-label="画风"><button data-tone="clear"><img alt="">清透</button><button data-tone="aged"><img alt="">做旧</button></div>
+ <p>画册、诗笺和集卡随画风切换。做旧时保留原版绢画，诗境加一层暖色绢纹。</p></section>
+ <section id="moveRow"><div class="line"><strong>随诗缓推</strong><button id="moveSwitch" aria-label="随诗缓推" class="switch" aria-pressed="true"></button></div><p id="pushNote">只在两处诗句轻轻推近，拖动画面后停住。双击还原。</p></section>
+ <button id="applyLook">回到画中</button>
+</dialog>
 <div id="loading"><h2>唐诗地图</h2><span>正在展开山河画卷</span><i></i></div>
 <script>/*bundle*/</script><!--licenses--></body></html>

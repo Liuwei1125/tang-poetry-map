@@ -9,6 +9,7 @@ export function shelves(select,preview){
         if(innerWidth>760)field.focus({preventScroll:true});
         if(reset||location)entries.scrollTop=0;
     }
+    addEventListener('art-changed',render);
     function render(){
         const text=field.value.trim().replace(/[，。！？\s、·《》]/g,'');
         visible=poems.filter(p=>(!grade||p.grade===grade)&&(placeOnly?p.place===placeOnly:!text||(/^\d+$/.test(text)?p.id===Number(text):
@@ -25,7 +26,7 @@ export function shelves(select,preview){
             const enter=id=>{dialog.close();select(id,visible.map(q=>q.id))};
             if(album){
                 const img=new Image();
-                img.alt='';img.loading='lazy';img.decoding='async';img.src=artThumbs[p.id];line.prepend(img);
+                img.alt='';img.loading='lazy';img.decoding='async';window.frameImage(img,p.id);line.prepend(img);
                 line.title=p.title+' · '+p.author;
                 line.onclick=()=>preview(p,visible,enter);
             }else line.onclick=()=>enter(p.id);

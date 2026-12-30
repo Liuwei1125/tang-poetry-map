@@ -7,6 +7,12 @@ import {poems,leads,localities} from './poems.js';
 import {ambience} from './ambience.js';
 import {reader} from './reader.js';
 import {$,heaven,icon,prepare} from './view.js';
+import {overture} from './overture.js';
+import {collection} from './collection.js';
+import {hasCard} from './listened.js';
+import {init} from './seasons108/preferences.js';
+
+init();
 
 const cap=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=u=>u*u*(3-2*u),mix=(a,b,v)=>a*(1-v)+b*v;
 async function openAtlas(){
@@ -78,17 +84,41 @@ async function openAtlas(){
         $('labels').append(el);
         const p=sites[key]||more.find(q=>q.place===key);
         const v=V(p.x,extended?atlas.ground(p.x,p.z)+7:p.y+p.size.y+3,p.z);
-        pins.push({id:key,el,v,point:new T.Vector3(),extended});
+        pins.push({id:key,el,v,point:new T.Vector3(),extended,works:poems.filter(p=>p.place===name)});
     }
     pins.sort((a,b)=>Number(major.includes(b.id))-Number(major.includes(a.id)));
+    function markPlaces(){
+        for(const pin of pins){
+            const count=pin.works.filter(p=>hasCard(p.id)).length;
+            pin.el.classList.toggle('visited',count>0);
+            pin.el.title=count?'此地点亮 '+count+' / '+pin.works.length+' 张诗卡':'';
+        }
+        draw.previous=null;
+    }
+    markPlaces();
+    addEventListener('poem-cards-changed',markPlaces);
+    const intro=overture(atlas,camera);
+    const direct=Number(/^#poem=(\d+)$/.exec(location.hash)?.[1]);
+    function showIntro(){
+        if(tour.active||book.active||intro.active)return;
+        climate.hide();stageAudio.hide();
+        flight=null;draw.previous=null;
+        view=intro.start(view);
+    }
+    $('skipIntro').onclick=()=>{
+        if(intro.active){view=intro.stop();draw.previous=null}
+    };
+    collection({listen(id){flight=null;book.listen(id)},browse:book.browse,replay:showIntro});
     function resize(){
         W=innerWidth;H=innerHeight;
         renderer.setPixelRatio(Math.min(devicePixelRatio,W>1750?1.23:1.6));
         renderer.setSize(W,H,false);
         heaven();
-        if(tour.active)tour.resize();else if(view.r>1310||view.fx||view.fy){view=flat?overhead():top();flight=null}
+        if(intro.active){view=intro.size(flat?overhead():top());draw.previous=null}
+        else if(tour.active)tour.resize();else if(view.r>1310||view.fx||view.fy){view=flat?overhead():top();flight=null}
     }
     window.addEventListener('resize',resize);resize();
+    if(!poems[direct-1]&&intro.auto)showIntro();
     function fly(end,ms=1700){
         const start={...view};
         end.a=start.a+Math.atan2(Math.sin(end.a-start.a),Math.cos(end.a-start.a));
@@ -105,7 +135,7 @@ async function openAtlas(){
         }
         for(const pin of pins){
             const {el,v,point}=pin;
-            if(!labels||(pin.extended&&view.r>(flat?1920:1170))){el.hidden=true;continue}
+            if(!labels||(pin.extended&&view.r>(flat?1920:1170)&&!el.classList.contains('visited'))){el.hidden=true;continue}
             point.copy(v).project(camera);
             let x=(point.x*.5+.5)*W,y=(-point.y*.5+.5)*H;
             if(point.z>=1||point.z<0||x<17||x>W-17||y<24||y>H-8){el.hidden=true;continue}
@@ -113,7 +143,7 @@ async function openAtlas(){
             const ahead=push&&pin.id==='suzhou'?30:push&&pin.id==='yueyang'?29:push&&pin.id==='liangzhou'&&y<184?56:0;
             const offsets=[ahead,0,43,-43,69,-69];
             const ok=(dx,dy)=>x+dx>31&&x+dx<W-31&&y+dy>60&&y+dy<H-14&&
-             !(x+dx>W-94&&y+dy>H-224)&&!(small()&&x+dx<95&&y+dy>H-153)&&!(x+dx<W*.255+38&&y+dy<(small()?119:Math.min(185,.14*H+65)))&&!(x+dx>W-(small()?215:495)&&y+dy<(small()?88:119))&&
+             !(x+dx>W-94&&y+dy>H-224)&&!(x+dx<(small()?95:202)&&y+dy>H-(small()?153:204))&&!(x+dx<W*.255+38&&y+dy<(small()?149:Math.min(185,.14*H+65)))&&!(x+dx>W-(small()?215:495)&&y+dy<(small()?88:119))&&
              !(Math.abs(x+dx-W*.5)<(small()?186:257)&&y+dy>H-(small()?74:111))&&
              !placed.some(p=>Math.abs(p.x-x-dx)<(small()?58:78)&&Math.abs(p.y-y-dy)<(small()?41:44));
             let dx=offsets.find(d=>ok(d,0)),dy=0;
@@ -153,7 +183,7 @@ async function openAtlas(){
         camera.updateMatrixWorld();
         $('dial').style.transform='rotate('+a+'rad)';
         $('sky').style.opacity=cap((.938-b)*4.6,0,1)*cap(1+fy*4,.2,1);
-        labelPositions();
+        if(!intro.active)labelPositions();
     }
     function home(keepMode=false){
         if(book.active){book.stop();return}
@@ -248,6 +278,10 @@ async function openAtlas(){
         }
     };
     window.addEventListener('keydown',e=>{
+        if(intro.active){
+            if(e.key==='Escape')$('skipIntro').click();
+            return;
+        }
         if(e.key==='Escape'&&stageAudio.popup){stageAudio.hide();return}
         if(e.key==='Escape'&&climate.popup){climate.hide();return}
         if(document.querySelector('dialog[open]')||(['INPUT','SELECT'].includes(e.target.tagName)&&e.key!=='Escape'))return;
@@ -262,8 +296,13 @@ async function openAtlas(){
     let first=true;
     function draw(now){
         const dt=cap((now-last)*.001,0,.15);last=now;
-        const muted=$('artDialog').open||library.open||$('poetList').open||document.hidden;
+        const muted=$('artDialog').open||$('look').open||library.open||$('poetList').open||$('cardBook').open||document.hidden;
         if(muted&&!first){requestAnimationFrame(draw);return}
+        if(intro.active){
+            const next=intro.tick(now);
+            if(next)view=next;
+            else if(draw.previous==='intro'){intro.draw();requestAnimationFrame(draw);return}
+        }
         climate.advance(dt,paused||(!book.active&&tour.resting));
         if(book.active){
             flight=null;book.frame(dt);requestAnimationFrame(draw);return;
@@ -294,11 +333,12 @@ async function openAtlas(){
         animate(time,dark,view.r,null);
         renderer.render(scene,camera);
         tour.drawTraveler(renderer);
+        if(intro.active){draw.previous='intro';intro.draw()}
         if(first){
             first=false;
             $('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),420);
-            document.body.dataset.ready='true';
-            const id=Number(/^#poem=(\d+)$/.exec(location.hash)?.[1]);if(poems[id-1])book.open(id);
+            if(!intro.active)document.body.dataset.ready='true';
+            if(poems[direct-1])book.open(direct);
         }
         requestAnimationFrame(draw);
     }

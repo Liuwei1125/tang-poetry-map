@@ -313,5 +313,9 @@ export function seasons(scene){
     toggle(false);room=null;state=map;stage=null;last='';ui()
  }
  ui();
- return {advance,enter,leave,world,guide,release,get dark(){return darkAt(map.h)},get season(){return map.s},get popup(){return !pop.hidden},hide(){toggle(false)}};
+ function exposure(){
+    if(!room)return null;
+    return {dark:darkAt(state.h),reference:darkAt(room.h),season:state.s,manual:!state.originalH,custom:!state.originalS};
+ }
+ return {get exposure(){return exposure()},advance,enter,leave,world,guide,release,get dark(){return darkAt(map.h)},get season(){return map.s},get popup(){return !pop.hidden},hide(){toggle(false)}};
 }

@@ -26,7 +26,9 @@ export async function renderPoster(poem,src){
     const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight);
     const iw=image.naturalWidth*scale,ih=image.naturalHeight*scale;
     ctx.imageSmoothingQuality='high';
-    ctx.drawImage(image,(w-iw)/2,(h-ih)/2,iw,ih);
+    const focus=image.naturalWidth>image.naturalHeight?window.aim(poem.id):.5;
+    const left=Math.max(w-iw,Math.min(0,w/2-iw*focus));
+    ctx.drawImage(image,left,(h-ih)/2,iw,ih);
 
     // Editorial corrections for subjects that can be as pale as their background,
     // such as egrets, moons and the snow-covered flag. x, y and optional type size.

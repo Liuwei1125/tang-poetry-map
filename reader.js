@@ -5,26 +5,35 @@ import {poems} from './poems.js';
 import {shelves} from './shelves.js';
 import {browserSpeech,speechTiming} from './speech.js';
 import {makePlay} from './theater.js';
+import {earn} from './listened.js';
+import {projection} from './seasons108/projection.js';
 const all=poems.map(p=>p.id);
 const riverRoute=[23,22,84,13,81,101,46,87];
 const stamp=val=>Math.floor(val/60)+':'+String(Math.floor(val)%60).padStart(2,'0');
 export function reader({stageAudio,renderer,cam,climate,exit,playback,state}){
-    const art=setupArt();
+    const art=setupArt(),picture=projection(art,climate,stageAudio);
     let play=null,p=null,duration=0,journey=all,roam=false,num=0,mark=-1,bare=false,layout=null,hold=0;
     const card=$('reading'),article=$('paperText'),verse=$('verse'),seek=$('seek');
     let visit=null,enabled=true,record,pass=0;
     const choice=$('voiceChoice'),pace=$('pace');
     const locked=()=>document.hidden||!!document.querySelector('dialog[open]');
-    const speech=browserSpeech(choice,talking=>stageAudio.duck(talking),displayVoice);
+    const heard=new Set();
+    const speech=browserSpeech(choice,talking=>stageAudio.duck(talking),displayVoice,segment=>{
+        // Credit only completed spoken phrases. Scrubbing the scene, a blocked
+        // speech engine or repeating a phrase cannot fill a gap.
+        heard.add(segment);
+        if(heard.size===record.segments.length)earn(p.id);
+    });
     function displayVoice(){
         if(!p)return;
         const reading=enabled&&!pass&&speech.ready;
-        const label=pass?'重听':!speech.ready?'点读':!enabled?'朗读':state()?'已暂停':'朗读中';
+        const label=!speech.available?'无音色':pass?'重听':!speech.ready?'点读':!enabled?'朗读':state()?'已暂停':'朗读中';
         $('speak').setAttribute('aria-pressed',reading);
         $('speak').querySelector('span').textContent=label;
-        icon('speak',reading?'voice':'silent',reading&&!state()?'关闭朗读':'开启朗读');
+        icon('speak',reading?'voice':'silent',!speech.available?'查看中文语音设置':reading&&!state()?'关闭朗读':'开启朗读');
         $('speaker').textContent=speech.status;
         $('speaker').title=speech.label;
+        document.body.dataset.narrator=reading?'browser':'silent';
     }
     function jump(at){
         speech.cancel();
@@ -32,10 +41,12 @@ export function reader({stageAudio,renderer,cam,climate,exit,playback,state}){
         duration=Math.max(0,Math.min(at,p.seconds));
         stageAudio.jump(duration);
         displayVoice();highlight();
-        if(enabled&&!state()&&!locked())speech.advance(p,record,duration,0,+pace.value);
+        if(enabled&&!state()&&!locked())speech.advance(record,duration,0,+pace.value);
     }
     function choose(){
         record=speechTiming(p);
+        heard.clear();
+        picture.track(record);
         stageAudio.poem(p.id,record);
         p.seconds=record.seconds;
         play.env.solarClock=clockFor(p.id,record);
@@ -43,6 +54,7 @@ export function reader({stageAudio,renderer,cam,climate,exit,playback,state}){
         jump(0);
     }
     function readHere(){
+        if(!p)return;
         const at=pass||mark<0?0:record.times[mark];
         enabled=true;
         speech.reset();
@@ -51,6 +63,15 @@ export function reader({stageAudio,renderer,cam,climate,exit,playback,state}){
     }
     $('speak').onclick=()=>{
         if(!p)return;
+        if(!speech.available){
+            speech.reset();
+            if(!speech.available){
+                if(picture.active)$('folio').click();
+                if(!stageAudio.popup)$('soundBtn').click();
+                displayVoice();
+                return;
+            }
+        }
         if(pass||state()||!enabled||!speech.ready)readHere();
         else{enabled=false;speech.cancel();displayVoice()}
     };
@@ -125,10 +146,12 @@ export function reader({stageAudio,renderer,cam,climate,exit,playback,state}){
         }
         $('note').textContent=p.note;
         $('endtime').textContent=stamp(p.seconds);
+        $('back').title='关闭诗页';$('back').setAttribute('aria-label','关闭诗页');
         card.hidden=false;article.scrollTop=0;showText(true);
         $('world').getAnimations().forEach(a=>a.cancel());
         $('world').animate([{opacity:.35},{opacity:1}],{duration:515,easing:'ease-out'});
         update();
+        picture.open(p,visit);
         choose();
     }
     function highlight(){
@@ -153,7 +176,7 @@ export function reader({stageAudio,renderer,cam,climate,exit,playback,state}){
         if(!p)return;
         if(visit){
             if(dir>0){if(state())playback();stop(true)}
-            else {play.reset();jump(0)}
+            else {play.reset();picture.reset();jump(0)}
             return;
         }
         if(journey.length<2)return;
@@ -161,6 +184,7 @@ export function reader({stageAudio,renderer,cam,climate,exit,playback,state}){
     }
     function stop(completed=false){
         if(!p)return;
+        picture.close();delete document.body.dataset.narrator;
         speech.cancel();p=null;play.remove();play=null;card.hidden=true;roam=false;bare=false;
         document.body.classList.remove('reading','bare');delete document.body.dataset.poem;
         exit(!!visit&&completed===true);detach(completed===true);
@@ -168,34 +192,37 @@ export function reader({stageAudio,renderer,cam,climate,exit,playback,state}){
     function frame(dt){
         if(!state()&&!locked()){
             const rate=+pace.value;
-            duration=enabled&&!pass?speech.advance(p,record,duration,dt,rate):Math.min(p.seconds,duration+dt*rate);
-            if(duration>=p.seconds){
+            if(enabled&&!pass)duration=speech.advance(record,duration,dt,rate);
+            else if(!pass||!picture.active)duration=Math.min(p.seconds,duration+dt*rate);
+            if(!(pass&&picture.active)&&duration>=p.seconds){
                 hold+=dt;
                 if(visit&&hold>.65){stop(true);return}
                 if(hold>1.18){
                     if(roam&&num+1<journey.length)move(1);
-                    else {roam=false;update();duration=0;hold=0;pass=1;displayVoice()}
+                    else {roam=false;update();duration=picture.active?p.seconds:0;hold=0;pass=1;displayVoice()}
                 }
             }
         }
         stageAudio.progress(duration);highlight();
+        if(picture.frame(state()?0:dt,duration,play.env))return;
         play.draw(renderer,cam,duration,duration/p.seconds,innerWidth,innerHeight,layout,innerWidth<=760&&innerHeight>530,bare);
     }
     function interrupt(){if(roam){roam=false;update()}}
     seek.oninput=()=>jump(Number(seek.value)/1000*p.seconds);
-    $('replay').onclick=()=>{play.reset();speech.reset();if(state())playback();jump(0)};
+    $('replay').onclick=()=>{play.reset();picture.reset();speech.reset();if(state())playback();jump(0)};
     $('bare').onclick=()=>showText(bare);
     $('index').onclick=()=>library({reset:true});
     $('browse').onclick=()=>library();
     $('same').onclick=()=>library({location:p.place});
-    $('back').onclick=$('returnMap').onclick=stop;
+    $('returnMap').onclick=stop;
+    $('back').onclick=()=>picture.active?$('fold').click():stop();
     $('skipVisit').onclick=()=>{if(visit){if(state())playback();stop(true)}};
     $('previous').onclick=()=>move(-1);$('next').onclick=()=>move(1);
     $('cruise').onclick=()=>open(riverRoute[0],riverRoute,true);
-    $('auto').onclick=()=>{roam=!roam;if(roam&&state())playback();update()};
+    $('auto').onclick=()=>{roam=!roam;if(roam&&pass)jump(0);if(roam&&state())playback();update()};
     window.addEventListener('resize',()=>{if(p)measure()});
     new ResizeObserver(()=>{if(p)measure()}).observe(card);
-    return {open,stop,frame,move,interrupt,prepareRoute,paused(){
+    return {open,stop,frame,move,interrupt,prepareRoute,browse:art.browse,listen(id){enabled=true;open(id)},paused(){
          if(state())speech.cancel();
          displayVoice();
     },get active(){return !!play},turn(dx,dy){interrupt();play.turn(dx,dy)},zoom(f){interrupt();play.zoom(f)}};
